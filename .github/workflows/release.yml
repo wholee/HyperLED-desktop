@@ -131,6 +131,31 @@ jobs:
               -e "s/^sha256sums_aarch64=.*/sha256sums_aarch64=('${sha_arm}')/" \
               packaging/aur/PKGBUILD > artifacts/PKGBUILD
 
+          sed 's/^          //' > artifacts/.SRCINFO <<'EOF'
+          pkgbase = hyperled-desktop-bin
+          	pkgdesc = Zero-copy PipeWire/DRM-KMS ambilight capture and headless HyperHDR controller for Linux desktops
+          	pkgver = __VER__
+          	pkgrel = 1
+          	url = https://github.com/wholee/HyperLED
+          	arch = x86_64
+          	arch = aarch64
+          	license = MIT
+          	depends = python
+          	depends = systemd-libs
+          	optdepends = libpipewire: Wayland/Gamescope PipeWire capture
+          	optdepends = xdg-desktop-portal: unprivileged Wayland ScreenCast capture
+          	optdepends = polkit: pkexec helper for silent DRM/KMS capture
+          	provides = hyperled-desktop
+          	conflicts = hyperled-desktop
+          	source_x86_64 = https://github.com/wholee/HyperLED-desktop/releases/download/v__VER__/HyperLED-desktop-__VER__-linux-x86_64.tar.gz
+          	sha256sums_x86_64 = __SHA_X64__
+          	source_aarch64 = https://github.com/wholee/HyperLED-desktop/releases/download/v__VER__/HyperLED-desktop-__VER__-linux-aarch64.tar.gz
+          	sha256sums_aarch64 = __SHA_ARM__
+
+          pkgname = hyperled-desktop-bin
+          EOF
+          sed -i -e "s/__VER__/${ver}/g" -e "s/__SHA_X64__/${sha_x64}/g" -e "s/__SHA_ARM__/${sha_arm}/g" artifacts/.SRCINFO
+
       - name: Publish Release
         uses: softprops/action-gh-release@v3
         with:
