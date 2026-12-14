@@ -1,6 +1,6 @@
 {
   "name": "hyperled-desktop",
-  "version": "2.3.1",
+  "version": "2.4.0",
   "description": "Standalone Linux Desktop distribution for HyperLED (Bazzite, CachyOS, Arch, Fedora, Ubuntu, SteamOS Desktop)",
   "license": "MIT",
   "repository": {

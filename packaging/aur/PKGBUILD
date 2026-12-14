@@ -1,6 +1,6 @@
 # Maintainer: wholee <https://github.com/wholee/HyperLED>
 pkgname=hyperled-desktop-bin
-pkgver=2.3.1
+pkgver=2.4.0
 pkgrel=1
 pkgdesc="Zero-copy ambilight capture & headless HyperHDR LED control for Linux Desktop"
 arch=('x86_64' 'aarch64')
