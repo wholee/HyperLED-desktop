@@ -6,8 +6,8 @@ set -euo pipefail
 BRIDGE_BIN="${1:-}"
 if [[ -z "${BRIDGE_BIN}" ]]; then
   for cand in \
-    "/usr/lib/hyperled/bin/hyperled-bridge" \
-    "${HOME}/.local/share/hyperled-app/bin/hyperled-bridge"; do
+    "${XDG_DATA_HOME:-${HOME}/.local/share}/hyperled-app/bin/hyperled-bridge" \
+    "/usr/lib/hyperled/bin/hyperled-bridge"; do
     if [[ -x "${cand}" ]]; then
       BRIDGE_BIN="${cand}"
       break
@@ -17,6 +17,12 @@ fi
 
 if [[ -z "${BRIDGE_BIN}" || ! -f "${BRIDGE_BIN}" ]]; then
   echo "Error: hyperled-bridge binary not found. Pass its path explicitly." >&2
+  exit 1
+fi
+
+BRIDGE_BIN="$(readlink -f "${BRIDGE_BIN}")"
+if [[ "$(basename "${BRIDGE_BIN}")" != "hyperled-bridge" ]]; then
+  echo "Error: refusing to grant capabilities to non-hyperled-bridge binary: ${BRIDGE_BIN}" >&2
   exit 1
 fi
 

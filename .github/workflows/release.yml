@@ -15,7 +15,7 @@ on:
         default: true
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   package:
@@ -95,6 +95,8 @@ jobs:
     name: Publish GitHub Release
     if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.create_draft_release != false && inputs.create_draft_release != 'false')
     needs: package
+    permissions:
+      contents: write
     runs-on: ubuntu-24.04
 
     steps:
@@ -113,7 +115,12 @@ jobs:
           set -euo pipefail
           ver="$(jq -r '.version' package.json)"
           release_tag="${GITHUB_REF_NAME}"
-          if [[ "${GITHUB_REF_TYPE}" != "tag" ]]; then
+          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
+            if [[ "${release_tag}" != "v${ver}" ]]; then
+              echo "::error::Tag ${release_tag} does not match package.json version v${ver}"
+              exit 1
+            fi
+          else
             release_tag="v${ver}"
           fi
           echo "RELEASE_TAG=${release_tag}" >> "$GITHUB_ENV"
@@ -133,7 +140,7 @@ jobs:
 
           sed 's/^          //' > artifacts/.SRCINFO <<'EOF'
           pkgbase = hyperled-desktop-bin
-          	pkgdesc = Zero-copy PipeWire/DRM-KMS ambilight capture and headless HyperHDR controller for Linux desktops
+          	pkgdesc = Zero-copy ambilight capture & headless HyperHDR LED control for Linux Desktop
           	pkgver = __VER__
           	pkgrel = 1
           	url = https://github.com/wholee/HyperLED
@@ -141,10 +148,12 @@ jobs:
           	arch = aarch64
           	license = MIT
           	depends = python
+          	depends = libdrm
+          	depends = libglvnd
+          	depends = pipewire
           	depends = systemd-libs
-          	optdepends = libpipewire: Wayland/Gamescope PipeWire capture
-          	optdepends = xdg-desktop-portal: unprivileged Wayland ScreenCast capture
-          	optdepends = polkit: pkexec helper for silent DRM/KMS capture
+          	optdepends = libcap: enable silent DRM/KMS Desktop Mode capture via hyperled-enable-kms
+          	optdepends = xdg-desktop-portal: unprivileged Wayland ScreenCast fallback
           	provides = hyperled-desktop
           	conflicts = hyperled-desktop
           	source_x86_64 = https://github.com/wholee/HyperLED-desktop/releases/download/v__VER__/HyperLED-desktop-__VER__-linux-x86_64.tar.gz
@@ -169,11 +178,15 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Notify HyperLED Hub Release Aggregator
-        if: startsWith(github.ref, 'refs/tags/v') && env.HUB_DISPATCH_TOKEN != ''
+        if: startsWith(github.ref, 'refs/tags/v')
         env:
           HUB_DISPATCH_TOKEN: ${{ secrets.HUB_DISPATCH_TOKEN }}
         shell: bash
         run: |
+          if [[ -z "${HUB_DISPATCH_TOKEN}" ]]; then
+            echo "HUB_DISPATCH_TOKEN secret not configured; skipping hub dispatch."
+            exit 0
+          fi
           curl -fsSL -X POST \
             -H "Accept: application/vnd.github+json" \
             -H "Authorization: Bearer ${HUB_DISPATCH_TOKEN}" \

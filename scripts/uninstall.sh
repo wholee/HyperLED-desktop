@@ -15,6 +15,8 @@ UNIT_DIR="${XDG_CONFIG_HOME:-${HOME}/.config}/systemd/user"
 DESKTOP_DIR="${XDG_DATA_HOME:-${HOME}/.local/share}/applications"
 
 systemctl --user disable --now hyperled.service 2>/dev/null || true
+systemctl --user stop 'hyperled-bridge@*.service' 2>/dev/null || true
+systemctl --user disable 'hyperled-bridge@*.service' 2>/dev/null || true
 rm -f "${UNIT_DIR}/hyperled.service" "${UNIT_DIR}/hyperled-bridge@.service"
 rm -f "${BIN_DIR}/hyperled-desktop" "${BIN_DIR}/hyperled-enable-kms"
 rm -f "${DESKTOP_DIR}/hyperled.desktop"

@@ -30,8 +30,8 @@ Download the package for your distro from [**Releases**](https://github.com/whol
   sudo dnf install ./hyperled-desktop-<ver>-1.x86_64.rpm
   systemctl --user enable --now hyperled.service
   ```
-- **Arch / CachyOS (AUR `PKGBUILD`):**
-  See `packaging/aur/PKGBUILD` (or the release-attached `PKGBUILD` with verified SHA-256 checksums).
+- **Arch / CachyOS (AUR `PKGBUILD` & `.SRCINFO`):**
+  See `packaging/aur/PKGBUILD` (or the release-attached `PKGBUILD` and `.SRCINFO` with verified SHA-256 checksums).
 
 ### Optional: Silent DRM/KMS Capture (No Wayland Prompts)
 By default on Wayland, `HyperLED-desktop` uses unprivileged `xdg-desktop-portal` ScreenCast (with a persistent restore token). To enable silent zero-copy DRM/KMS capture with zero permission dialogs:

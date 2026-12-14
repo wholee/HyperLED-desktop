@@ -1,6 +1,6 @@
 # Maintainer: wholee <https://github.com/wholee/HyperLED>
 pkgname=hyperled-desktop-bin
-pkgver=2.8.0
+pkgver=2.8.1
 pkgrel=1
 pkgdesc="Zero-copy ambilight capture & headless HyperHDR LED control for Linux Desktop"
 arch=('x86_64' 'aarch64')
@@ -11,6 +11,8 @@ optdepends=(
   'libcap: enable silent DRM/KMS Desktop Mode capture via hyperled-enable-kms'
   'xdg-desktop-portal: unprivileged Wayland ScreenCast fallback'
 )
+provides=('hyperled-desktop')
+conflicts=('hyperled-desktop')
 source_x86_64=("https://github.com/wholee/HyperLED-desktop/releases/download/v${pkgver}/HyperLED-desktop-${pkgver}-linux-x86_64.tar.gz")
 source_aarch64=("https://github.com/wholee/HyperLED-desktop/releases/download/v${pkgver}/HyperLED-desktop-${pkgver}-linux-aarch64.tar.gz")
 sha256sums_x86_64=('SKIP')
