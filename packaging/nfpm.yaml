@@ -16,10 +16,12 @@ depends:
   - python3
 
 contents:
-  - src: stage/bin/
-    dst: /usr/lib/hyperled/bin/
-  - src: stage/py_modules/
-    dst: /usr/lib/hyperled/py_modules/
+  - src: stage/bin
+    dst: /usr/lib/hyperled/bin
+    type: tree
+  - src: stage/py_modules
+    dst: /usr/lib/hyperled/py_modules
+    type: tree
   - src: stage/package.json
     dst: /usr/lib/hyperled/package.json
   - src: stage/LICENSE
