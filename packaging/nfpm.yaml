@@ -1,0 +1,50 @@
+name: hyperled-desktop
+arch: "${NFPM_ARCH}"
+platform: linux
+version: "${VERSION}"
+release: "1"
+section: utils
+priority: optional
+maintainer: "wholee <https://github.com/wholee/HyperLED>"
+description: |
+  Zero-copy ambilight screen capture & headless HyperHDR LED control for Linux Desktop
+  (PipeWire, Wayland xdg-desktop-portal, DRM/KMS, X11, SNI system tray, and Local Web UI).
+homepage: "https://github.com/wholee/HyperLED"
+license: MIT
+
+depends:
+  - python3
+
+contents:
+  - src: stage/bin/
+    dst: /usr/lib/hyperled/bin/
+  - src: stage/py_modules/
+    dst: /usr/lib/hyperled/py_modules/
+  - src: stage/package.json
+    dst: /usr/lib/hyperled/package.json
+  - src: stage/LICENSE
+    dst: /usr/share/licenses/hyperled-desktop/LICENSE
+  - src: stage/bin/LICENSE-HyperHDR
+    dst: /usr/share/licenses/hyperled-desktop/LICENSE-HyperHDR
+  - src: stage/bin/3RD_PARTY_LICENSES-HyperHDR
+    dst: /usr/share/licenses/hyperled-desktop/3RD_PARTY_LICENSES-HyperHDR
+  - src: scripts/hyperled-desktop
+    dst: /usr/bin/hyperled-desktop
+    file_info:
+      mode: 0755
+  - src: scripts/hyperled-enable-kms
+    dst: /usr/bin/hyperled-enable-kms
+    file_info:
+      mode: 0755
+  - src: systemd/hyperled.service
+    dst: /usr/lib/systemd/user/hyperled.service
+    file_info:
+      mode: 0644
+  - src: systemd/hyperled-bridge@.service
+    dst: /usr/lib/systemd/user/hyperled-bridge@.service
+    file_info:
+      mode: 0644
+  - src: xdg/hyperled.desktop
+    dst: /usr/share/applications/hyperled.desktop
+    file_info:
+      mode: 0644

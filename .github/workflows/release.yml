@@ -1,0 +1,156 @@
+name: Build and Release
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      create_draft_release:
+        description: 'Create a Draft GitHub Release'
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    name: Package (${{ matrix.arch }})
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - arch: x86_64
+            nfpm_arch: amd64
+          - arch: aarch64
+            nfpm_arch: arm64
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Validate scripts and lockfile
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash -n scripts/hyperled-desktop scripts/hyperled-enable-kms scripts/install.sh scripts/uninstall.sh
+          python3 -m py_compile scripts/fetch_artifacts.py
+          ver="$(jq -r '.version' package.json)"
+          echo "VERSION=${ver}" >> "$GITHUB_ENV"
+
+      - name: Install zstd and nfpm
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends zstd
+          NFPM_VER="2.41.2"
+          curl -fsSL "https://github.com/goreleaser/nfpm/releases/download/v${NFPM_VER}/nfpm_${NFPM_VER}_Linux_x86_64.tar.gz" \
+            | tar -xz -C /tmp nfpm
+          sudo install -m 755 /tmp/nfpm /usr/local/bin/nfpm
+          nfpm --version
+
+      - name: Fetch and SHA-256-verify locked artifacts
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/fetch_artifacts.py --arch "${{ matrix.arch }}" --stage stage
+
+      - name: Build portable tarball (.tar.gz)
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist "build/HyperLED-desktop-${VERSION}"
+          cp -a stage/bin stage/py_modules stage/package.json stage/LICENSE "build/HyperLED-desktop-${VERSION}/"
+          cp -a systemd xdg "build/HyperLED-desktop-${VERSION}/"
+          install -m 755 scripts/hyperled-desktop "build/HyperLED-desktop-${VERSION}/hyperled-desktop"
+          install -m 755 scripts/hyperled-enable-kms "build/HyperLED-desktop-${VERSION}/hyperled-enable-kms"
+          install -m 755 scripts/install.sh "build/HyperLED-desktop-${VERSION}/install.sh"
+          install -m 755 scripts/uninstall.sh "build/HyperLED-desktop-${VERSION}/uninstall.sh"
+          tar -C build -czf "dist/HyperLED-desktop-${VERSION}-linux-${{ matrix.arch }}.tar.gz" "HyperLED-desktop-${VERSION}"
+
+      - name: Build .deb and .rpm via nfpm
+        env:
+          VERSION: ${{ env.VERSION }}
+          NFPM_ARCH: ${{ matrix.nfpm_arch }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          nfpm package --config packaging/nfpm.yaml --packager deb --target "dist/hyperled-desktop_${VERSION}_${{ matrix.nfpm_arch }}.deb"
+          nfpm package --config packaging/nfpm.yaml --packager rpm --target "dist/hyperled-desktop-${VERSION}-1.${{ matrix.arch }}.rpm"
+          ls -lh dist/
+
+      - name: Upload built packages
+        uses: actions/upload-artifact@v7
+        with:
+          name: desktop-packages-${{ matrix.arch }}
+          path: dist/*
+
+  release:
+    name: Publish GitHub Release
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.create_draft_release != false && inputs.create_draft_release != 'false')
+    needs: package
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Download build artifacts
+        uses: actions/download-artifact@v8
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Generate SHA256SUMS and AUR PKGBUILD
+        shell: bash
+        run: |
+          set -euo pipefail
+          ver="$(jq -r '.version' package.json)"
+          release_tag="${GITHUB_REF_NAME}"
+          if [[ "${GITHUB_REF_TYPE}" != "tag" ]]; then
+            release_tag="v${ver}"
+          fi
+          echo "RELEASE_TAG=${release_tag}" >> "$GITHUB_ENV"
+
+          (
+            cd artifacts
+            sha256sum * > SHA256SUMS.txt
+            cat SHA256SUMS.txt
+          )
+
+          sha_x64="$(awk '/linux-x86_64\.tar\.gz$/ {print $1}' artifacts/SHA256SUMS.txt)"
+          sha_arm="$(awk '/linux-aarch64\.tar\.gz$/ {print $1}' artifacts/SHA256SUMS.txt)"
+          sed -e "s/^pkgver=.*/pkgver=${ver}/" \
+              -e "s/^sha256sums_x86_64=.*/sha256sums_x86_64=('${sha_x64}')/" \
+              -e "s/^sha256sums_aarch64=.*/sha256sums_aarch64=('${sha_arm}')/" \
+              packaging/aur/PKGBUILD > artifacts/PKGBUILD
+
+      - name: Publish Release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ env.RELEASE_TAG }}
+          name: HyperLED-desktop ${{ env.RELEASE_TAG }}
+          draft: ${{ github.event_name == 'workflow_dispatch' }}
+          generate_release_notes: true
+          files: |
+            artifacts/*
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Notify HyperLED Hub Release Aggregator
+        if: startsWith(github.ref, 'refs/tags/v') && env.HUB_DISPATCH_TOKEN != ''
+        env:
+          HUB_DISPATCH_TOKEN: ${{ secrets.HUB_DISPATCH_TOKEN }}
+        shell: bash
+        run: |
+          curl -fsSL -X POST \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer ${HUB_DISPATCH_TOKEN}" \
+            https://api.github.com/repos/wholee/HyperLED/dispatches \
+            -d "{\"event_type\":\"platform-release\",\"client_payload\":{\"platform\":\"desktop\",\"repo\":\"wholee/HyperLED-desktop\",\"tag\":\"${RELEASE_TAG}\"}}"

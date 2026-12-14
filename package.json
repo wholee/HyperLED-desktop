@@ -1,0 +1,14 @@
+{
+  "name": "hyperled-desktop",
+  "version": "2.3.0",
+  "description": "Standalone Linux Desktop distribution for HyperLED (Bazzite, CachyOS, Arch, Fedora, Ubuntu, SteamOS Desktop)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wholee/HyperLED-desktop.git"
+  },
+  "bugs": {
+    "url": "https://github.com/wholee/HyperLED/issues"
+  },
+  "homepage": "https://github.com/wholee/HyperLED#readme"
+}

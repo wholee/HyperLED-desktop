@@ -1,0 +1,33 @@
+# Maintainer: wholee <https://github.com/wholee/HyperLED>
+pkgname=hyperled-desktop-bin
+pkgver=2.3.0
+pkgrel=1
+pkgdesc="Zero-copy ambilight capture & headless HyperHDR LED control for Linux Desktop"
+arch=('x86_64' 'aarch64')
+url="https://github.com/wholee/HyperLED"
+license=('MIT')
+depends=('python' 'libdrm' 'libglvnd' 'pipewire' 'systemd-libs')
+optdepends=(
+  'libcap: enable silent DRM/KMS Desktop Mode capture via hyperled-enable-kms'
+  'xdg-desktop-portal: unprivileged Wayland ScreenCast fallback'
+)
+source_x86_64=("https://github.com/wholee/HyperLED-desktop/releases/download/v${pkgver}/HyperLED-desktop-${pkgver}-linux-x86_64.tar.gz")
+source_aarch64=("https://github.com/wholee/HyperLED-desktop/releases/download/v${pkgver}/HyperLED-desktop-${pkgver}-linux-aarch64.tar.gz")
+sha256sums_x86_64=('SKIP')
+sha256sums_aarch64=('SKIP')
+
+package() {
+  cd "${srcdir}/HyperLED-desktop-${pkgver}"
+  install -dm755 "${pkgdir}/usr/lib/hyperled"
+  cp -a bin py_modules package.json "${pkgdir}/usr/lib/hyperled/"
+
+  install -Dm755 hyperled-desktop "${pkgdir}/usr/bin/hyperled-desktop"
+  install -Dm755 hyperled-enable-kms "${pkgdir}/usr/bin/hyperled-enable-kms"
+  install -Dm644 systemd/hyperled.service "${pkgdir}/usr/lib/systemd/user/hyperled.service"
+  install -Dm644 systemd/hyperled-bridge@.service "${pkgdir}/usr/lib/systemd/user/hyperled-bridge@.service"
+  install -Dm644 xdg/hyperled.desktop "${pkgdir}/usr/share/applications/hyperled.desktop"
+
+  install -Dm644 LICENSE "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+  install -Dm644 bin/LICENSE-HyperHDR "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE-HyperHDR"
+  install -Dm644 bin/3RD_PARTY_LICENSES-HyperHDR "${pkgdir}/usr/share/licenses/${pkgname}/3RD_PARTY_LICENSES-HyperHDR"
+}

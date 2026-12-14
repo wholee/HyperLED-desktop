@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Apply cap_sys_admin+ep to hyperled-bridge for silent zero-copy DRM/KMS Desktop Mode capture
+# without Wayland xdg-desktop-portal screen-sharing prompts.
+set -euo pipefail
+
+BRIDGE_BIN="${1:-}"
+if [[ -z "${BRIDGE_BIN}" ]]; then
+  for cand in \
+    "/usr/lib/hyperled/bin/hyperled-bridge" \
+    "${HOME}/.local/share/hyperled-app/bin/hyperled-bridge"; do
+    if [[ -x "${cand}" ]]; then
+      BRIDGE_BIN="${cand}"
+      break
+    fi
+  done
+fi
+
+if [[ -z "${BRIDGE_BIN}" || ! -f "${BRIDGE_BIN}" ]]; then
+  echo "Error: hyperled-bridge binary not found. Pass its path explicitly." >&2
+  exit 1
+fi
+
+SETCAP="$(command -v setcap || echo /usr/sbin/setcap)"
+if [[ "${EUID}" -eq 0 ]]; then
+  "${SETCAP}" cap_sys_admin+ep "${BRIDGE_BIN}"
+elif command -v pkexec >/dev/null 2>&1; then
+  pkexec "${SETCAP}" cap_sys_admin+ep "${BRIDGE_BIN}"
+else
+  sudo "${SETCAP}" cap_sys_admin+ep "${BRIDGE_BIN}"
+fi
+
+echo "Applied cap_sys_admin+ep to ${BRIDGE_BIN}"
+getcap "${BRIDGE_BIN}" || true

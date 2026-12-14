@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=HyperLED Web Setup
+Comment=Configure HyperLED ambient lighting, LED hardware, and per-app profiles
+Exec=sh -c 'xdg-open http://127.0.0.1:8095'
+Icon=preferences-desktop-display-color
+Terminal=false
+Categories=Utility;AudioVideo;

@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Launch HyperLED standalone desktop controller.
+set -euo pipefail
+
+APP_DIR="${HYPERLED_APP_DIR:-}"
+if [[ -z "${APP_DIR}" ]]; then
+  for cand in \
+    "${XDG_DATA_HOME:-${HOME}/.local/share}/hyperled-app" \
+    "/usr/lib/hyperled" \
+    "$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"; do
+    if [[ -d "${cand}/py_modules/hyperled" ]]; then
+      APP_DIR="${cand}"
+      break
+    fi
+  done
+fi
+
+if [[ -z "${APP_DIR}" || ! -d "${APP_DIR}/py_modules/hyperled" ]]; then
+  echo "Error: could not locate HyperLED py_modules directory (set HYPERLED_APP_DIR)." >&2
+  exit 1
+fi
+
+export PYTHONPATH="${APP_DIR}/py_modules${PYTHONPATH:+:${PYTHONPATH}}"
+exec python3 -m hyperled --standalone --platform-mode desktop --plugin-dir "${APP_DIR}" "$@"
