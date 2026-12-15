@@ -1,6 +1,6 @@
 # HyperLED for Linux Desktop
 
-Standalone Linux Desktop packaging for **HyperLED** — zero-copy ambilight screen capture, `systemd --user` service, KDE/SNI system tray, and authenticated Local Web UI (`http://127.0.0.1:8095`) wrapping a bundled, stripped-down headless **HyperHDR** engine ([`wholee/HyperLED-hyperhdr`](https://github.com/wholee/HyperLED-hyperhdr), derived from upstream [HyperHDR](https://github.com/awawa-dev/HyperHDR) without its built-in WebUI or grabbers) for **Bazzite, CachyOS, Arch, Fedora, Ubuntu/Debian, and Decky-free SteamOS**.
+Standalone Linux Desktop packaging for **HyperLED** - zero-copy ambilight screen capture, `systemd --user` service, KDE/SNI system tray, and authenticated Local Web UI (`http://127.0.0.1:8095`) wrapping a bundled, stripped-down headless **HyperHDR** engine ([`wholee/HyperLED-hyperhdr`](https://github.com/wholee/HyperLED-hyperhdr), derived from upstream [HyperHDR](https://github.com/awawa-dev/HyperHDR) without its built-in WebUI or grabbers) for **Bazzite, CachyOS, Arch, Fedora, Ubuntu/Debian, and Decky-free SteamOS**.
 
 > **Full Documentation, Screenshots, LED Setup Guide & FAQ:**
 > See the [**HyperLED Master Docs & Hub (`wholee/HyperLED`)**](https://github.com/wholee/HyperLED).
@@ -14,7 +14,7 @@ Standalone Linux Desktop packaging for **HyperLED** — zero-copy ambilight scre
 
 Download the package for your distro from [**Releases**](https://github.com/wholee/HyperLED-desktop/releases) (or the unified [**HyperLED Releases**](https://github.com/wholee/HyperLED/releases)):
 
-- **Bazzite / SteamOS Immutable / Any Linux (Portable `.tar.gz` — survives OS updates):**
+- **Bazzite / SteamOS Immutable / Any Linux (Portable `.tar.gz` - survives OS updates):**
   ```bash
   tar -xzf HyperLED-desktop-<ver>-linux-x86_64.tar.gz
   cd HyperLED-desktop-<ver>
@@ -47,4 +47,4 @@ systemctl --user restart hyperled.service
 ```
 
 ## License
-MIT License — see [LICENSE](LICENSE). Bundled HyperHDR licenses are included in every package.
+MIT License - see [LICENSE](LICENSE). Bundled HyperHDR licenses are included in every package.
