@@ -140,7 +140,7 @@ jobs:
 
           sed 's/^          //' > artifacts/.SRCINFO <<'EOF'
           pkgbase = hyperled-desktop-bin
-          	pkgdesc = Zero-copy ambilight capture & headless HyperHDR LED control for Linux Desktop
+          	pkgdesc = Zero-copy ambilight capture & custom UI wrapper around a headless HyperHDR engine for Linux Desktop
           	pkgver = __VER__
           	pkgrel = 1
           	url = https://github.com/wholee/HyperLED

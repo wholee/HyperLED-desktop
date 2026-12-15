@@ -7,7 +7,7 @@ section: utils
 priority: optional
 maintainer: "wholee <https://github.com/wholee/HyperLED>"
 description: |
-  Zero-copy ambilight screen capture & headless HyperHDR LED control for Linux Desktop
+  Zero-copy ambilight capture & custom UI wrapper around a headless HyperHDR engine for Linux Desktop
   (PipeWire, Wayland xdg-desktop-portal, DRM/KMS, X11, SNI system tray, and Local Web UI).
 homepage: "https://github.com/wholee/HyperLED"
 license: MIT

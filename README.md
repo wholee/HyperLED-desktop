@@ -1,6 +1,6 @@
 # HyperLED for Linux Desktop
 
-Standalone Linux Desktop packaging for **HyperLED** — zero-copy ambilight screen capture & headless HyperHDR LED control with `systemd --user`, KDE/SNI system tray, and authenticated Local Web UI (`http://127.0.0.1:8095`) for **Bazzite, CachyOS, Arch, Fedora, Ubuntu/Debian, and Decky-free SteamOS**.
+Standalone Linux Desktop packaging for **HyperLED** — zero-copy ambilight screen capture, `systemd --user` service, KDE/SNI system tray, and authenticated Local Web UI (`http://127.0.0.1:8095`) wrapping a bundled, stripped-down headless **HyperHDR** engine ([`wholee/HyperLED-hyperhdr`](https://github.com/wholee/HyperLED-hyperhdr), derived from upstream [HyperHDR](https://github.com/awawa-dev/HyperHDR) without its built-in WebUI or grabbers) for **Bazzite, CachyOS, Arch, Fedora, Ubuntu/Debian, and Decky-free SteamOS**.
 
 > **Full Documentation, Screenshots, LED Setup Guide & FAQ:**
 > See the [**HyperLED Master Docs & Hub (`wholee/HyperLED`)**](https://github.com/wholee/HyperLED).
